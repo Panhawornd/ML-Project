@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import importlib.util
 import math
 import os
 import shutil
@@ -11,26 +10,20 @@ import textwrap
 from pathlib import Path
 
 ML_CLI_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = ML_CLI_DIR.parent
 MODEL_PATH = ML_CLI_DIR / "sentiment_model.joblib"
-PREPROCESSING_PATH = ML_CLI_DIR / "preprocessing.py"
-PREPROCESSING_MODULE_NAME = "ml_cli_sentiment_preprocessing"
 SENTIMENT_LABELS = ("negative", "neutral", "positive")
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
 try:
     import joblib
     import nltk
-    import sys as _sys
-    if PREPROCESSING_MODULE_NAME not in _sys.modules:
-        spec = importlib.util.spec_from_file_location(
-            PREPROCESSING_MODULE_NAME, PREPROCESSING_PATH
-        )
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Could not load preprocessing module at {PREPROCESSING_PATH}")
-        preprocessing = importlib.util.module_from_spec(spec)
-        _sys.modules[PREPROCESSING_MODULE_NAME] = preprocessing
-        spec.loader.exec_module(preprocessing)
-    else:
-        preprocessing = _sys.modules[PREPROCESSING_MODULE_NAME]
+    from ml_cli import preprocessing
+
+    # Older model exports used this synthetic module name. Keep it available
+    # while loading existing joblib artifacts created before the package import.
+    sys.modules.setdefault("ml_cli_sentiment_preprocessing", preprocessing)
     tokenize_for_sentiment = preprocessing.tokenize_for_sentiment
 except ImportError as exc:
     raise SystemExit(

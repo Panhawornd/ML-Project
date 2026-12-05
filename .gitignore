@@ -1,39 +1,52 @@
-# Python bytecode and packaging artifacts
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
-*.egg-info/
-build/
-dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Local Python environments
 .venv/
+.venv*/
 venv/
 env/
-ENV/
 
 # Jupyter temporary files
 .ipynb_checkpoints/
 
-# Model checkpoints and experiment outputs
-ml-cli/sentiment_model.joblib
+# Trained model artifacts and checkpoints
+*.joblib
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.onnx
+*.safetensors
+models/
 checkpoints/
-runs/
-wandb/
-mlruns/
-lightning_logs/
-outputs/
+cli/*_model/
 
-# Local caches and credentials
+# Downloaded or generated data caches
 .cache/
 huggingface_cache/
+data/raw/
+data/processed/
+
+# Experiment outputs and logs
+outputs/
+runs/
+mlruns/
+wandb/
+*.log
+
+# Local secrets and environment settings
 .env
 .env.*
 !.env.example
 
-# Logs and operating-system files
-*.log
-*.tmp
-*.swp
+# Operating-system files
 .DS_Store
 Thumbs.db
